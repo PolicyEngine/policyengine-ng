@@ -1,3 +1,10 @@
+## [0.6.3] - 2026-12-18
+
+### Fixed
+
+- The Nigeria demo lists the household's cells to calculate without dpath, so it works with policyengine-core releases that no longer load `dpath.util`, and it accepts person and group names that contain a slash or are empty.
+
+
 ## [0.6.2] - 2026-11-16
 
 ### Changed
