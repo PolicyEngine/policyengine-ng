@@ -6,7 +6,6 @@ from policyengine_ng import (
 from policyengine_core.parameters import get_parameter
 from policyengine_core.periods import instant
 from policyengine_core.enums import Enum
-import dpath
 import json
 import logging
 
@@ -98,19 +97,17 @@ def calculate(household: dict, reform: dict) -> dict:
 
 
 def get_requested_computations(household: dict):
-    requested_computations = dpath.util.search(
-        household,
-        "*/*/*/*",
-        afilter=lambda t: t is None,
-        yielded=True,
-    )
-    requested_computation_data = []
+    """List the (entity plural, entity id, variable, period) cells set to None."""
+    return [
+        (entity_plural, entity_id, variable_name, period)
+        for entity_plural, entities in _dict_items(household)
+        for entity_id, variables in _dict_items(entities)
+        for variable_name, values in _dict_items(variables)
+        for period, value in _dict_items(values)
+        if value is None
+    ]
 
-    for computation in requested_computations:
-        path = computation[0]
-        entity_plural, entity_id, variable_name, period = path.split("/")
-        requested_computation_data.append(
-            (entity_plural, entity_id, variable_name, period)
-        )
 
-    return requested_computation_data
+def _dict_items(value):
+    """Return a dictionary's items, or nothing for any other value."""
+    return value.items() if isinstance(value, dict) else ()
